@@ -1,0 +1,24 @@
+run,component,change,metric,value,reference,kept,note
+L0,demand level,baseline: last 4 weeks recorded sales,mWAPE stable,0.6298,,True,business logic
+L1,demand level,+ drop stock-out (censored) weeks,mWAPE stable,0.5838,0.6298,True,
+L2,demand level,+ drop promotion weeks,mWAPE stable,0.569,0.5838,True,
+L3,demand level,+ drop price-below-cost weeks,mWAPE stable,0.4663,0.569,True,
+L4,demand level,window 4 -> 8 clean weeks,mWAPE stable,0.4608,0.4663,True,
+L4_imp,demand level,impute censored weeks with causal past in-stock mean (K=8),mWAPE stable,0.5709,0.4608,False,rejected: +7.6% positive bias (+7.6%) from pulling promo/shock history into censored weeks
+L5,demand level,window 8 -> 12 clean weeks,mWAPE stable,0.4608,0.4608,False,
+L6,demand level,window 12 -> 16 clean weeks,mWAPE stable,0.4673,0.4608,False,
+L7,demand level,+ predecessor history for new codes (K=8),mWAPE stable,0.4601,0.4608,True,kept for 150-SKU coverage (no accuracy loss)
+L8,demand level,+ category (parent) fallback for thin products,mWAPE stable,0.4601,0.4601,True,kept for 150-SKU coverage (no accuracy loss)
+L9,demand level,+ same-period-last-year seasonal factor,mWAPE stable (2024 origins),0.4686,0.4697,True,small gain; captures post-Black-Friday dip (conservative for volume floor)
+L10,demand level,LightGBM global model instead of clean-window mean,mWAPE stable (2024 origins),0.7029,0.4697,False,overfits censored sales & 2024 shock
+L11,demand level,global Poisson GLM-ML on raw targets,mWAPE stable (late Aug-Nov 2024),0.3592,0.3008,False,rejected: raw censored/FX targets underperform L8/L9 (all-2024 mWAPE=0.6279)
+L12,demand level,global Poisson GLM-ML + M2 growth-factor targets (no FX),mWAPE stable (late Aug-Nov 2024),0.3079,0.3008,False,rejected: loses 3/4 late Aug-Nov origins (0.305 vs 0.301) & inflates Dec +29% via Black Friday last_1w (all-2024 mWAPE=0.4461)
+L13,demand level,global Poisson GLM-ML + 4-method imputation blend (no FX),mWAPE stable (late Aug-Nov 2024),0.3095,0.3008,False,rejected: no gain over L12 and shares Black Friday Dec inflation (all-2024 mWAPE=0.4464)
+E0,price response,elasticity 0 (cost-plus assumption),hold-out deviance,759.3755,,True,baseline
+E1,price response,pooled (one number),hold-out deviance,603.8899,759.3755,True,
+E2,price response,by category,hold-out deviance,547.8111,603.8899,True,
+E2_ols,price response,by category via log1p(online_units) OLS -> expm1,hold-out deviance,1080.4287,547.8111,False,rejected: +1 inside log1p attenuates small-count elasticities (-3.42 vs -4.03) and biases expm1
+E3,price response,by product (raw),hold-out deviance,688.1072,547.8111,False,
+E4,price response,"by product, shrunk to category",hold-out deviance,553.9505,547.8111,False,
+E5,price response,observational (store history),hold-out deviance,623.7166,547.8111,False,
+E6,price response,free effect per index level vs. log-linear,LR statistic (2 df),5.7303,5.99,False,kept log-linear unless LR > 5.99

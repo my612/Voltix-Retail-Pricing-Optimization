@@ -1,0 +1,12 @@
+pandas
+numpy
+scipy
+statsmodels
+scikit-learn
+lightgbm
+matplotlib
+requests
+nbformat
+nbconvert
+ipykernel
+python-pptx
